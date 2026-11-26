@@ -307,9 +307,23 @@ int InstallHelper_GetLocalDataDir(char* pOut, size_t pOut_sz, int bChdir)
     // in SDL_GetPrefPath (app-private internal storage, invisible to the
     // DocumentProvider and to file managers).
     const char* base_path = SDL_GetAndroidExternalStoragePath();
-    // PortHub: like the desktop builds, an OPENJKDF2_ROOT (OPENJKMOTS_ROOT...) set by the launcher
-    // activity trumps the app's own folder, so the game runs from the folder PortHub copied it to.
+    // PortHub: like the desktop builds, an OPENJKDF2_ROOT (OPENJKMOTS_ROOT...) trumps the app's own folder.
+    // The launcher activity (PortHubLauncher.java) hands the folder PortHub copied the game to over in
+    // porthub_root.txt in the app's own folder: the process environment doesn't reliably reach here.
     const char* override_path = getenv(INSTALL_OVERRIDE_ENVVAR_NAME);
+    char porthub_root[256] = {0};
+    if ((!override_path || !override_path[0]) && base_path && !(Main_bMotsCompat || !openjkdf2_bOrigWasDF2)) {
+        char marker[512];
+        snprintf(marker, sizeof(marker), "%s/porthub_root.txt", base_path);
+        FILE* f = fopen(marker, "r");
+        if (f) {
+            if (fgets(porthub_root, sizeof(porthub_root), f)) {
+                porthub_root[strcspn(porthub_root, "\r\n")] = 0;
+                if (porthub_root[0]) override_path = porthub_root;
+            }
+            fclose(f);
+        }
+    }
     if (override_path && override_path[0]) {
         strncpy(fname, override_path, sizeof(fname) - 1);
         fname[sizeof(fname) - 1] = 0;

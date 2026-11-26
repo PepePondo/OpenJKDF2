@@ -91,14 +91,19 @@ public class PortHubLauncher extends Activity {
     private void startGame() {
         File dir = portHubDir();
         boolean readable = Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager();
+        // The engine reads porthub_root.txt from the app's own folder (InstallHelper.c); without the game
+        // there (or without access) the file is removed, so the app's own folder is used as before.
+        File marker = new File(getExternalFilesDir(null), "porthub_root.txt");
         if (readable && dir.isDirectory() && hasGame(dir)) {
-            try {
-                // Process-wide, and GameActivity runs in this process, so the engine sees it.
-                Os.setenv("OPENJKDF2_ROOT", dir.getAbsolutePath(), true);
-                Log.i(TAG, "OPENJKDF2_ROOT=" + dir.getAbsolutePath());
-            } catch (ErrnoException e) {
-                Log.w(TAG, "could not set OPENJKDF2_ROOT", e);
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(marker)) {
+                out.write((dir.getAbsolutePath() + "\n").getBytes("UTF-8"));
+                Log.i(TAG, "game folder: " + dir.getAbsolutePath());
+            } catch (java.io.IOException e) {
+                Log.w(TAG, "could not write " + marker, e);
             }
+        } else {
+            //noinspection ResultOfMethodCallIgnored
+            marker.delete();
         }
         startActivity(new Intent(this, GameActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         finish();
