@@ -32,7 +32,9 @@ android {
     defaultConfig {
         minSdkVersion 19
         targetSdkVersion 34
-        versionCode gitCommitCount
+        // PortHub build: installs next to the original app; release builds pass a rising version code.
+        applicationIdSuffix ".porthub"
+        versionCode((project.findProperty('porthubVersionCode') ?: gitCommitCount).toString().toInteger())
         versionName "${gitLatestTag}.${gitCommitCount}"
         externalNativeBuild {
             ndkBuild {

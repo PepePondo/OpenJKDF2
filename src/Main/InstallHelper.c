@@ -307,7 +307,19 @@ int InstallHelper_GetLocalDataDir(char* pOut, size_t pOut_sz, int bChdir)
     // in SDL_GetPrefPath (app-private internal storage, invisible to the
     // DocumentProvider and to file managers).
     const char* base_path = SDL_GetAndroidExternalStoragePath();
-    if (base_path) {
+    // PortHub: like the desktop builds, an OPENJKDF2_ROOT (OPENJKMOTS_ROOT...) set by the launcher
+    // activity trumps the app's own folder, so the game runs from the folder PortHub copied it to.
+    const char* override_path = getenv(INSTALL_OVERRIDE_ENVVAR_NAME);
+    if (override_path && override_path[0]) {
+        strncpy(fname, override_path, sizeof(fname) - 1);
+        fname[sizeof(fname) - 1] = 0;
+        if (bChdir) {
+            chdir(fname);
+            stdPlatform_Printf("Using %s, root directory: %s\n", INSTALL_OVERRIDE_ENVVAR_NAME, fname);
+        }
+        bIsOverride = 1;
+    }
+    else if (base_path) {
         // NB: SetCwd runs before Main_Startup parses the cmdline, so
         // Main_bMotsCompat isn't set from -motsCompat yet on first launch --
         // check openjkdf2_bOrigWasDF2 (set from argv in main()) as well.

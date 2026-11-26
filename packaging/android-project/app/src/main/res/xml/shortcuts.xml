@@ -12,7 +12,7 @@
         android:shortcutLongLabel="@string/app_name_mots">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="org.openjkdf2.app"
+            android:targetPackage="org.openjkdf2.app.porthub"
             android:targetClass="org.openjkdf2.app.MotsActivity" />
     </shortcut>
 </shortcuts>
